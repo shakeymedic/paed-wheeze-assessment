@@ -1,8 +1,11 @@
 // Checks the doses the tool works out from weight and age, on the website (index.html) and on
 // the SharePoint copy (paed-wheeze-standalone.html).
-// Doses are those in the tool (Partners in Paediatrics 2025-28). Where BNFc gives the same
-// dose the test says so. A test marked "todo" records a place where the tool does not match
-// its own wording or BNFc: it is reported but does not fail the run until someone decides.
+// Doses are those in the tool (Partners in Paediatrics 2025-28). Checked against BNFc on
+// 23 Dec 2026: ipratropium, IV hydrocortisone by weight, IV magnesium sulfate, IV salbutamol
+// bolus and IV aminophylline match BNFc. Prednisolone caps (10/20/30/40 mg by age) are the
+// local guideline's and are lower than BNFc's (1 to 2 mg/kg, max 40 mg; 40 to 50 mg from 12).
+// A test marked "todo" records a place where the tool does not match its own wording or
+// BNFc: it is reported but does not fail the run until someone decides which is right.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage, closeBrowser, set } from './helpers.mjs';
@@ -34,7 +37,7 @@ for (const file of ['index.html', 'paed-wheeze-standalone.html']) {
         assert.deepEqual(p.errors, []);
     });
 
-    test(`${file}: nebulised salbutamol by age (BNFc: under 5 2.5 mg, 5 to 11 2.5 to 5 mg, 12+ 5 mg)`, async () => {
+    test(`${file}: nebulised salbutamol by age: under 5 2.5 mg, 5 to 11 2.5 to 5 mg, 12+ 5 mg (all within BNFc)`, async () => {
         for (const [years, want] of [[3, /^2\.5mg/], [5, /^2\.5–5mg/], [11.5, /^2\.5–5mg/], [12, /^5mg/]]) {
             const p = await child(file, { years });
             await set(p, 'input[name="salb-route"][value="Nebulised"]', true);
@@ -76,7 +79,7 @@ for (const file of ['index.html', 'paed-wheeze-standalone.html']) {
         assert.match(await steroid(await child(file, { years: 7 }), 'Hydrocortisone'), /^100mg/);
     });
 
-    test(`${file}: IV hydrocortisone by age for a child aged 1 (BNFc band "1 month to 1 year" = 25 mg)`, { todo: 'tool gives 50 mg from the first birthday; BNFc and the tool\'s own text give 25 mg until the second birthday' }, async () => {
+    test(`${file}: IV hydrocortisone by age for a child aged 1 and a half (BNFc: 25 mg for "1 month to 1 year", i.e. up to the 2nd birthday)`, { todo: 'tool gives 50 mg from the first birthday; BNFc and the tool\'s own text give 25 mg until the second birthday' }, async () => {
         assert.match(await steroid(await child(file, { years: 1.5 }), 'Hydrocortisone'), /^25mg/);
     });
 
