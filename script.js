@@ -52,6 +52,8 @@ function copyRichText() {
 // ============================================================
 
 const STORAGE_KEY = 'paed_wheeze_data';
+// Entries live in sessionStorage only, so they go when the tab closes. Remove any copy an older version left on the device.
+try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
 
 let $ = null; // assigned in DOMContentLoaded
 let form = null;
@@ -101,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ----------------------------------------------------------
-  // SAVE / LOAD STATE (autosave to localStorage)
+  // SAVE / LOAD STATE (autosave to sessionStorage)
   // ----------------------------------------------------------
   let saveTimeout = null;
 
@@ -134,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (el && el.dataset.manual === 'true') data.manualFlags[id] = true;
     });
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       flashAutosave();
     } catch (e) { /* ignore storage errors */ }
   }
@@ -148,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadState() {
     let raw;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
     if (!raw) return;
     let data;
     try { data = JSON.parse(raw); } catch (e) { return; }
@@ -926,7 +928,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('textarea').forEach(el => el.value = '');
     document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
     $('pt-age').value = '';
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     toggleAsthmaticDetails();
     togglePrevVisitsCount();
     toggleRelieverDoses();
