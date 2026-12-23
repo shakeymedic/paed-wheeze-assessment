@@ -1585,7 +1585,7 @@ document.addEventListener('DOMContentLoaded', () => {
         field.value = `${doseMg.toFixed(0)}mg IV 6-hrly (4mg/kg${cappedNote})`;
       } else if (ageYrs !== null) {
         let byAgeDose;
-        if (ageYrs < 1) byAgeDose = '25mg';
+        if (ageYrs < 2) byAgeDose = '25mg'; // BNFc "1 month–1 year" runs to the 2nd birthday
         else if (ageYrs < 5) byAgeDose = '50mg';
         else byAgeDose = '100mg';
         field.value = `${byAgeDose} IV 6-hrly (by age band)`;

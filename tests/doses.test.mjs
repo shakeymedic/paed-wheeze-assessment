@@ -79,8 +79,9 @@ for (const file of ['index.html', 'paed-wheeze-standalone.html']) {
         assert.match(await steroid(await child(file, { years: 7 }), 'Hydrocortisone'), /^100mg/);
     });
 
-    test(`${file}: IV hydrocortisone by age for a child aged 1 and a half (BNFc: 25 mg for "1 month to 1 year", i.e. up to the 2nd birthday)`, { todo: 'tool gives 50 mg from the first birthday; BNFc and the tool\'s own text give 25 mg until the second birthday' }, async () => {
+    test(`${file}: IV hydrocortisone by age for a child aged 1 and a half (BNFc: 25 mg for "1 month to 1 year", i.e. up to the 2nd birthday)`, async () => {
         assert.match(await steroid(await child(file, { years: 1.5 }), 'Hydrocortisone'), /^25mg/);
+        assert.match(await steroid(await child(file, { years: 2 }), 'Hydrocortisone'), /^50mg/);
     });
 
     test(`${file}: dexamethasone 0.15 mg/kg`, async () => {
