@@ -637,7 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function ph(text) {
-    return `<span style="color:#94a3b8">[${text || 'not recorded'}]</span>`;
+    return `<span style="color:#475569">[${text || 'not recorded'}]</span>`;
   }
   function fv(v, placeholder) {
     return (v !== undefined && v !== null && v !== '') ? esc(v) : ph(placeholder);
@@ -700,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const prevItu = radioVal('prev-itu');
     const prevItuLine = prevItu === 'Yes'
-      ? `<span style="color:#dc2626;font-weight:bold">⚠️ POSITIVE: Yes — RED FLAG</span>`
+      ? `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE: Yes — RED FLAG</span>`
       : fv(prevItu);
     lines.push(`Previous ITU/ventilation: ${prevItuLine}`);
 
@@ -717,9 +717,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Severity
     const worstSeverity = calculateSeverity();
     lines.push(`${heading('SEVERITY ASSESSMENT')} — CURRENT: ${(() => {
-      if (worstSeverity === 'mildmod') return '<span style="color:#16a34a;font-weight:bold">MILD/MODERATE</span>';
-      if (worstSeverity === 'severe') return '<span style="color:#d97706;font-weight:bold">SEVERE</span>';
-      if (worstSeverity === 'lifethreat') return '<span style="color:#dc2626;font-weight:bold">LIFE-THREATENING</span>';
+      if (worstSeverity === 'mildmod') return '<span style="color:#15803d;font-weight:bold">MILD/MODERATE</span>';
+      if (worstSeverity === 'severe') return '<span style="color:#b45309;font-weight:bold">SEVERE</span>';
+      if (worstSeverity === 'lifethreat') return '<span style="color:#b91c1c;font-weight:bold">LIFE-THREATENING</span>';
       return ph('not assessed');
     })()}`);
     const spo2 = $('ex-spo2').value;
@@ -733,9 +733,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const wob = radioVal('work-breathing');
     lines.push(`Work of breathing: ${fv(wob)}`);
 
-    const subcostal = $('ex-subcostal').checked ? '<span style="color:#dc2626;font-weight:bold">Present</span>' : '<span style="color:#16a34a">Absent</span>';
-    const intercostal = $('ex-intercostal').checked ? '<span style="color:#dc2626;font-weight:bold">Present</span>' : '<span style="color:#16a34a">Absent</span>';
-    const trachealTug = $('ex-trachealtug').checked ? '<span style="color:#dc2626;font-weight:bold">Present</span>' : '<span style="color:#16a34a">Absent</span>';
+    const subcostal = $('ex-subcostal').checked ? '<span style="color:#b91c1c;font-weight:bold">Present</span>' : '<span style="color:#15803d">Absent</span>';
+    const intercostal = $('ex-intercostal').checked ? '<span style="color:#b91c1c;font-weight:bold">Present</span>' : '<span style="color:#15803d">Absent</span>';
+    const trachealTug = $('ex-trachealtug').checked ? '<span style="color:#b91c1c;font-weight:bold">Present</span>' : '<span style="color:#15803d">Absent</span>';
     lines.push(`Recession: subcostal ${subcostal} | intercostal ${intercostal} | tracheal tug ${trachealTug}`);
 
     const rae = radioVal('ausc-rae');
@@ -743,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lines.push(`Air entry: ${fv(rae)} | Wheeze: ${fv(wheeze)}`);
 
     const cyanosis = $('ex-cyanosis').checked;
-    lines.push(`Cyanosis: ${cyanosis ? '<span style="color:#dc2626;font-weight:bold">⚠️ PRESENT</span>' : '<span style="color:#16a34a">Not present</span>'}`);
+    lines.push(`Cyanosis: ${cyanosis ? '<span style="color:#b91c1c;font-weight:bold">⚠️ PRESENT</span>' : '<span style="color:#15803d">Not present</span>'}`);
     lines.push('');
 
     // Differential
@@ -796,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const time = $('mgso4-time').value;
       let mgLine = `Magnesium sulfate IV: given — ${fv(dose)} (${fv(route)}) at ${fv(time)}`;
       if ($('mgso4-not-responding').checked) {
-        mgLine += ` — <span style="color:#dc2626;font-weight:bold">⚠️ Not responding within 15 min, discussed with on-call paediatric consultant</span>`;
+        mgLine += ` — <span style="color:#b91c1c;font-weight:bold">⚠️ Not responding within 15 min, discussed with on-call paediatric consultant</span>`;
       }
       lines.push(mgLine);
     } else {
@@ -873,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const actionPlan = radioVal('action-plan');
     const safetyNet = radioVal('safety-netting');
     lines.push(`Asthma action plan given: ${fv(actionPlan)} | Safety netting: ${fv(safetyNet)}`);
-    lines.push(`GP follow-up within 2 working days: ${dischargeMeds.includes('GP follow-up') ? '<span style="color:#16a34a">Arranged</span>' : ph('not recorded')}`);
+    lines.push(`GP follow-up within 2 working days: ${dischargeMeds.includes('GP follow-up') ? '<span style="color:#15803d">Arranged</span>' : ph('not recorded')}`);
 
     const clinician = $('responsible-clinician').value;
     const senior = $('senior-review').value;
