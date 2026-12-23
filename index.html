@@ -65,7 +65,7 @@
   .btn-red { background:#dc2626; color:#fff; border-color:#991b1b; }
   .btn-red:hover { background:#b91c1c; }
   .bg-blue-600 { background-color:#2563eb; }
-  .bg-green-600 { background-color:#16a34a; }
+  .bg-green-600 { background-color:#15803d; }
 
   .checkbox-row, .radio-row { display:flex; align-items:center; gap:.5rem; font-size:0.8rem; font-weight:600; color:#334155; cursor:pointer; }
   input[type="checkbox"], input[type="radio"] { width:1.05rem; height:1.05rem; accent-color: var(--teal); flex-shrink:0; }
@@ -76,9 +76,9 @@
   .badge-amber { background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:0.15rem 0.5rem; border-radius:0.3rem; font-size:0.68rem; font-weight:800; text-transform:uppercase; }
 
   .severity-card { border-width:3px; border-radius:0.6rem; padding:0.9rem; background:#fff; }
-  .sev-mildmod { border-color:#16a34a; }
+  .sev-mildmod { border-color:#15803d; }
   .sev-severe { border-color:#c2410c; }
-  .sev-lifethreat { border-color:#dc2626; }
+  .sev-lifethreat { border-color:#b91c1c; }
   .sev-title-mildmod { color:#15803d; }
   .sev-title-severe { color:#9a3412; }
   .sev-title-lifethreat { color:#b91c1c; }
@@ -159,6 +159,12 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style id="a11y-fixes">
+/* Accessibility: text contrast of at least 4.5:1 (WCAG 2.2 AA 1.4.3) */
+html .text-slate-400,html .text-slate-500,html .text-gray-400,html .text-gray-500{color:#475569}
+html [class*="bg-slate-7"] .text-slate-400,html [class*="bg-slate-8"] .text-slate-400,html [class*="bg-slate-9"] .text-slate-400,html [class*="bg-slate-7"] .text-slate-500,html [class*="bg-slate-8"] .text-slate-500,html [class*="bg-slate-9"] .text-slate-500,html [class*="bg-gray-7"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-400,html [class*="bg-gray-9"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-500,html [class*="bg-gray-9"] .text-gray-500{color:#cbd5e1}
+html .text-green-600{color:#15803d}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased pb-16">
 
@@ -827,7 +833,7 @@
                   </div>
                   <div>
                     <label>Target SpO2</label>
-                    <input type="text" value="94-98%" readonly class="bg-slate-100 font-bold">
+                    <input type="text" value="94-98%" readonly aria-label="Target SpO2" class="bg-slate-100 font-bold">
                   </div>
                 </div>
               </div>
