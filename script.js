@@ -520,9 +520,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (drug === 'Dexamethasone') {
       if (w !== null) {
-        field.value = `${(w * 0.15).toFixed(2)}mg (0.15mg/kg)`;
+        field.value = `${(w * 0.15).toFixed(2)}mg (0.15mg/kg; BNFc lists this dose for croup only, follow local guideline)`;
       } else {
-        field.value = '0.15mg/kg';
+        field.value = '0.15mg/kg (BNFc lists this dose for croup only, follow local guideline)';
       }
     }
   }
