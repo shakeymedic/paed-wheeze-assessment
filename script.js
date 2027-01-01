@@ -419,17 +419,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------
   // DOSE CALCULATIONS (Section 6) — Partners in Paediatrics 2025-28
   // ----------------------------------------------------------
-  function getWeight() {
-    const w = parseFloat($('pt-weight').value);
-    return isNaN(w) ? null : w;
-  }
+  // Doses are shown per kg (or by the published age band). The tool does not work out a dose from the
+  // child's weight: a patient-specific dose calculation is likely to make software a medical device under
+  // MHRA guidance (v1.10g, October 2026). The weight is recorded in the note only.
   function getAgeYearsForDosing() {
     return getAgeYearsNumeric();
-  }
-
-  // Round up to nearest 5mg
-  function roundUpTo5(mg) {
-    return Math.ceil(mg / 5) * 5;
   }
 
   function updateSalbDose() {
@@ -474,56 +468,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const field = $('steroid-dose');
     if (field.dataset.manual === 'true') return;
     const drug = $('steroid-drug').value;
-    const w = getWeight();
     const ageYrs = getAgeYearsForDosing();
     const onMaintenance = $('steroid-maintenance').checked;
     if (!drug) return;
 
     if (drug === 'Prednisolone') {
       if (onMaintenance) {
-        if (w !== null) {
-          let low = roundUpTo5(w * 1);
-          let high = Math.min(roundUpTo5(w * 2), 60);
-          field.value = `${low}–${high}mg (1-2mg/kg, max 60mg) — discuss weaning with respiratory consultant`;
-        } else {
-          field.value = '1-2mg/kg (max 60mg) — discuss weaning with respiratory consultant';
-        }
-      } else if (w !== null) {
-        let doseMg = roundUpTo5(w * 1);
-        let maxByAge = null;
-        let ageLabel = '';
-        if (ageYrs !== null) {
-          if (ageYrs < 2) { maxByAge = 10; ageLabel = '<2yr'; }
-          else if (ageYrs < 5) { maxByAge = 20; ageLabel = '2-5yr'; }
-          else if (ageYrs < 12) { maxByAge = 30; ageLabel = '>5yr'; }
-          else { maxByAge = 40; ageLabel = '≥12yr'; }
-        }
-        let finalDose = maxByAge !== null ? Math.min(doseMg, maxByAge) : doseMg;
-        let cappedNote = (maxByAge !== null && doseMg > maxByAge) ? ` (capped, max ${maxByAge}mg ${ageLabel})` : '';
-        field.value = `${finalDose}mg OD (1mg/kg, rounded up to nearest 5mg)${cappedNote}`;
+        field.value = '1-2mg/kg (max 60mg) — discuss weaning with respiratory consultant';
       } else {
         field.value = '1mg/kg OD (round up to nearest 5mg): <2yr max 10mg, 2-5yr max 20mg, >5yr max 30mg, ≥12yr max 40mg';
       }
     } else if (drug === 'Hydrocortisone') {
-      if (w !== null) {
-        let doseMg = Math.min(w * 4, 100);
-        let cappedNote = (w * 4) > 100 ? ' (capped at max 100mg/dose)' : '';
-        field.value = `${doseMg.toFixed(0)}mg IV 6-hrly (4mg/kg${cappedNote})`;
-      } else if (ageYrs !== null) {
+      if (ageYrs !== null) {
         let byAgeDose;
         if (ageYrs < 2) byAgeDose = '25mg'; // BNFc "1 month–1 year" runs to the 2nd birthday
         else if (ageYrs < 5) byAgeDose = '50mg';
         else byAgeDose = '100mg';
-        field.value = `${byAgeDose} IV 6-hrly (by age band)`;
+        field.value = `${byAgeDose} IV 6-hrly (BNFc age band), or 4mg/kg IV 6-hrly (max 100mg/dose)`;
       } else {
         field.value = '4mg/kg IV 6-hrly (max 100mg/dose) or by age: 1mo-1yr 25mg, 2-4yr 50mg, 5-18yr 100mg, 6-hrly';
       }
     } else if (drug === 'Dexamethasone') {
-      if (w !== null) {
-        field.value = `${(w * 0.15).toFixed(2)}mg (0.15mg/kg; BNFc lists this dose for croup only, follow local guideline)`;
-      } else {
-        field.value = '0.15mg/kg (BNFc lists this dose for croup only, follow local guideline)';
-      }
+      field.value = '0.15mg/kg (BNFc lists this dose for croup only, follow local guideline)';
     }
   }
   $('steroid-drug').addEventListener('change', () => { updateSteroidDose(); updateNotes(); });
@@ -535,20 +501,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateMgso4Dose() {
     const field = $('mgso4-dose');
     if (field.dataset.manual === 'true') return;
-    const w = getWeight();
     const route = document.querySelector('input[name="mgso4-route"]:checked')?.value;
     if (route === 'Nebulised') {
       field.value = 'Nebulised magnesium sulfate per local protocol';
       return;
     }
-    if (w !== null) {
-      let doseMg = w * 40;
-      let capped = doseMg > 2000;
-      let finalDose = capped ? 2000 : doseMg;
-      field.value = `${finalDose.toFixed(0)}mg IV over 20 min (40mg/kg${capped ? ', capped at max 2g' : ''}) — dilute 50% inj. to 10% with 4x vol NaCl 0.9%`;
-    } else {
-      field.value = '40mg/kg IV over 20 min (max 2g) — dilute 50% inj. to 10% with 4x vol NaCl 0.9%';
-    }
+    field.value = '40mg/kg IV over 20 min (max 2g) — dilute 50% inj. to 10% with 4x vol NaCl 0.9%';
   }
   document.getElementsByName('mgso4-given').forEach(r => r.addEventListener('change', () => { updateMgso4Dose(); updateNotes(); }));
   document.getElementsByName('mgso4-route').forEach(r => r.addEventListener('change', () => { updateMgso4Dose(); updateNotes(); }));
@@ -558,7 +516,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Second-line IV: salbutamol bolus / aminophylline
   function updateSecondLineDose() {
     const agent = document.querySelector('input[name="secondline-agent"]:checked')?.value;
-    const w = getWeight();
     const ageYrs = getAgeYearsForDosing();
     const doseField = $('secondline-dose');
     const infField = $('secondline-infusion');
@@ -568,40 +525,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (agent === 'IV Salbutamol bolus') {
       if (doseField.dataset.manual !== 'true') {
-        if (w !== null && ageYrs !== null) {
-          let mcgPerKg = ageYrs < 2 ? 5 : 15;
-          let maxMcg = 250;
-          let doseMcg = Math.min(w * mcgPerKg, maxMcg);
-          doseField.value = `${doseMcg.toFixed(0)}mcg IV bolus over 5 min (${mcgPerKg}mcg/kg, max 250mcg)`;
-        } else {
-          doseField.value = '<2yr 5mcg/kg (max 250mcg) | ≥2yr 15mcg/kg (max 250mcg), IV bolus over 5 min';
-        }
+        doseField.value = '<2yr 5mcg/kg (max 250mcg) | ≥2yr 15mcg/kg (max 250mcg), IV bolus over 5 min';
       }
       if (infField.dataset.manual !== 'true') infField.value = 'N/A (bolus only)';
     } else if (agent === 'IV Aminophylline') {
       if (doseField.dataset.manual !== 'true') {
         if (onTheophylline) {
           doseField.value = '⚠ DO NOT GIVE loading dose — patient already on theophylline. Discuss with consultant.';
-        } else if (w !== null) {
-          let loadDose = Math.min(w * 5, 500);
-          let cappedNote = (w * 5) > 500 ? ' (capped at max 500mg)' : '';
-          doseField.value = `${loadDose.toFixed(0)}mg IV loading dose (5mg/kg${cappedNote})`;
         } else {
           doseField.value = '5mg/kg IV loading dose (max 500mg) — do NOT give if already on theophylline';
         }
       }
       if (infField.dataset.manual !== 'true') {
-        if (w !== null && ageYrs !== null) {
-          if (ageYrs < 12) {
-            infField.value = `${(w * 1).toFixed(1)}mg/hr maintenance infusion (1mg/kg/hr, 1mo-11yr)`;
-          } else {
-            let low = (w * 0.5).toFixed(1);
-            let high = (w * 0.7).toFixed(1);
-            infField.value = `${low}–${high}mg/hr maintenance infusion (500-700mcg/kg/hr, 12-17yr)`;
-          }
-        } else {
-          infField.value = '1mo-11yr: 1mg/kg/hr | 12-17yr: 500-700mcg/kg/hr maintenance infusion';
-        }
+        infField.value = '1mo-11yr: 1mg/kg/hr | 12-17yr: 500-700mcg/kg/hr maintenance infusion';
       }
     }
   }
@@ -611,7 +547,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('secondline-dose').addEventListener('input', () => { $('secondline-dose').dataset.manual = 'true'; updateNotes(); });
   $('secondline-infusion').addEventListener('input', () => { $('secondline-infusion').dataset.manual = 'true'; updateNotes(); });
 
-  $('pt-weight').addEventListener('input', updateDoseCalculations);
 
   function updateDoseCalculations() {
     updateSalbDose();
