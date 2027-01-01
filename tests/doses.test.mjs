@@ -1,5 +1,6 @@
-// Checks the doses the tool works out from weight and age, on the website (index.html) and on
-// the SharePoint copy (paed-wheeze-standalone.html).
+// Checks the dose guidance the tool shows, on the website (index.html) and on the SharePoint copy
+// (paed-wheeze-standalone.html). Since January 2027 the tool shows doses per kg or by the published
+// age band only: it no longer works out a dose from the weight (MHRA software guidance v1.10g).
 // Doses are those in the tool (Partners in Paediatrics 2025-28). Checked against BNFc on
 // 23 Dec 2026: ipratropium, IV hydrocortisone by weight, IV magnesium sulfate, IV salbutamol
 // bolus and IV aminophylline match BNFc. Prednisolone caps (10/20/30/40 mg by age) are the
@@ -50,76 +51,41 @@ for (const file of ['index.html', 'paed-wheeze-standalone.html']) {
         assert.match(await val(await child(file, { years: 12 }), 'ipra-dose'), /^500mcg/);
     });
 
-    test(`${file}: prednisolone 1 mg/kg rounded up to 5 mg, capped by age`, async () => {
-        // 13 kg, age 3: 13 mg rounds up to 15 mg, under the 20 mg cap for 2 to 5 years.
-        assert.match(await steroid(await child(file, { years: 3, kg: 13 }), 'Prednisolone'), /^15mg OD/);
-        // 12 kg, age 1: 12 mg rounds to 15 mg, capped at 10 mg under 2 years.
-        assert.match(await steroid(await child(file, { years: 1, kg: 12 }), 'Prednisolone'), /^10mg OD.*capped, max 10mg/);
-        // 28 kg, age 4: capped at 20 mg.
-        assert.match(await steroid(await child(file, { years: 4, kg: 28 }), 'Prednisolone'), /^20mg OD.*max 20mg/);
-        // 40 kg, age 9: capped at 30 mg.
-        assert.match(await steroid(await child(file, { years: 9, kg: 40 }), 'Prednisolone'), /^30mg OD.*max 30mg/);
-        // 60 kg, age 14: capped at 40 mg.
-        assert.match(await steroid(await child(file, { years: 14, kg: 60 }), 'Prednisolone'), /^40mg OD.*max 40mg/);
+    test(`${file}: prednisolone shows 1 mg/kg with the age caps, not a dose for the weight`, async () => {
+        const d = await steroid(await child(file, { years: 3, kg: 13 }), 'Prednisolone');
+        assert.equal(d, '1mg/kg OD (round up to nearest 5mg): <2yr max 10mg, 2-5yr max 20mg, >5yr max 30mg, ≥12yr max 40mg');
+        assert.match(await steroid(await child(file, { years: 8, kg: 22 }), 'Prednisolone', true), /^1-2mg\/kg \(max 60mg\)/);
     });
 
-    test(`${file}: prednisolone on maintenance steroids is 1 to 2 mg/kg, max 60 mg`, async () => {
-        assert.match(await steroid(await child(file, { years: 8, kg: 22 }), 'Prednisolone', true), /^25–45mg/);
-        assert.match(await steroid(await child(file, { years: 14, kg: 45 }), 'Prednisolone', true), /^45–60mg/);
-    });
-
-    test(`${file}: IV hydrocortisone 4 mg/kg, max 100 mg (BNFc)`, async () => {
-        assert.match(await steroid(await child(file, { years: 3, kg: 14 }), 'Hydrocortisone'), /^56mg IV 6-hrly/);
-        assert.match(await steroid(await child(file, { years: 12, kg: 40 }), 'Hydrocortisone'), /^100mg IV.*capped/);
-    });
-
-    test(`${file}: IV hydrocortisone by age when no weight: 25 mg under 1, 50 mg 2 to 4, 100 mg 5+`, async () => {
-        assert.match(await steroid(await child(file, { years: 0.5 }), 'Hydrocortisone'), /^25mg/);
-        assert.match(await steroid(await child(file, { years: 3 }), 'Hydrocortisone'), /^50mg/);
-        assert.match(await steroid(await child(file, { years: 7 }), 'Hydrocortisone'), /^100mg/);
-    });
-
-    test(`${file}: IV hydrocortisone by age for a child aged 1 and a half (BNFc: 25 mg for "1 month to 1 year", i.e. up to the 2nd birthday)`, async () => {
+    test(`${file}: IV hydrocortisone shows the BNFc age band and 4 mg/kg, never a dose for the weight`, async () => {
+        assert.match(await steroid(await child(file, { years: 3, kg: 14 }), 'Hydrocortisone'), /^50mg IV 6-hrly \(BNFc age band\), or 4mg\/kg/);
         assert.match(await steroid(await child(file, { years: 1.5 }), 'Hydrocortisone'), /^25mg/);
-        assert.match(await steroid(await child(file, { years: 2 }), 'Hydrocortisone'), /^50mg/);
+        assert.match(await steroid(await child(file, { years: 7 }), 'Hydrocortisone'), /^100mg/);
+        assert.ok(!/56mg/.test(await steroid(await child(file, { years: 3, kg: 14 }), 'Hydrocortisone')));
     });
 
-    test(`${file}: dexamethasone 0.15 mg/kg`, async () => {
-        assert.match(await steroid(await child(file, { years: 4, kg: 16 }), 'Dexamethasone'), /^2\.40mg/);
+    test(`${file}: dexamethasone and magnesium sulfate per kg only`, async () => {
+        assert.match(await steroid(await child(file, { years: 4, kg: 16 }), 'Dexamethasone'), /^0\.15mg\/kg/);
+        assert.match(await val(await child(file, { years: 6, kg: 20 }), 'mgso4-dose'), /^40mg\/kg IV over 20 min \(max 2g\)/);
     });
 
-    test(`${file}: IV magnesium sulfate 40 mg/kg over 20 minutes, max 2 g (BNFc)`, async () => {
-        assert.match(await val(await child(file, { years: 6, kg: 20 }), 'mgso4-dose'), /^800mg IV over 20 min/);
-        const big = await child(file, { years: 14, kg: 60 });
-        assert.match(await val(big, 'mgso4-dose'), /^2000mg IV.*capped at max 2g/);
+    test(`${file}: IV salbutamol bolus and aminophylline per kg only`, async () => {
+        let p = await child(file, { years: 4, kg: 16 });
+        await set(p, 'input[name="secondline-agent"][value="IV Salbutamol bolus"]', true);
+        assert.match(await val(p, 'secondline-dose'), /^<2yr 5mcg\/kg \(max 250mcg\) \| ≥2yr 15mcg\/kg/);
+        p = await child(file, { years: 6, kg: 20 });
+        await set(p, 'input[name="secondline-agent"][value="IV Aminophylline"]', true);
+        assert.match(await val(p, 'secondline-dose'), /^5mg\/kg IV loading dose \(max 500mg\)/);
+        assert.match(await val(p, 'secondline-infusion'), /^1mo-11yr: 1mg\/kg\/hr/);
+        p = await child(file, { years: 10, kg: 30 });
+        await set(p, '#secondline-on-theophylline', true);
+        await set(p, 'input[name="secondline-agent"][value="IV Aminophylline"]', true);
+        assert.match(await val(p, 'secondline-dose'), /DO NOT GIVE loading dose/);
     });
 
-    test(`${file}: IV salbutamol bolus 5 micrograms/kg under 2, 15 micrograms/kg from 2, max 250 micrograms (BNFc)`, async () => {
-        const bolus = async (years, kg) => {
-            const p = await child(file, { years, kg });
-            await set(p, 'input[name="secondline-agent"][value="IV Salbutamol bolus"]', true);
-            return val(p, 'secondline-dose');
-        };
-        assert.match(await bolus(1, 10), /^50mcg IV bolus.*5mcg\/kg/);
-        assert.match(await bolus(4, 16), /^240mcg IV bolus.*15mcg\/kg/);
-        assert.match(await bolus(8, 25), /^250mcg IV bolus/);
-    });
-
-    test(`${file}: IV aminophylline 5 mg/kg load (max 500 mg), then 1 mg/kg/h under 12 or 0.5 to 0.7 mg/kg/h from 12 (BNFc)`, async () => {
-        const amino = async (years, kg, onTheophylline = false) => {
-            const p = await child(file, { years, kg });
-            if (onTheophylline) await set(p, '#secondline-on-theophylline', true);
-            await set(p, 'input[name="secondline-agent"][value="IV Aminophylline"]', true);
-            return [await val(p, 'secondline-dose'), await val(p, 'secondline-infusion')];
-        };
-        let [load, inf] = await amino(6, 20);
-        assert.match(load, /^100mg IV loading dose/);
-        assert.match(inf, /^20\.0mg\/hr/);
-        [load, inf] = await amino(15, 110);
-        assert.match(load, /^500mg IV loading dose.*capped/);
-        assert.match(inf, /^55\.0–77\.0mg\/hr/);
-        [load] = await amino(10, 30, true);
-        assert.match(load, /DO NOT GIVE loading dose/);
+    test(`${file}: the weight is kept for the note`, async () => {
+        const p = await child(file, { years: 4, kg: 16 });
+        assert.equal(await p.inputValue('#pt-weight'), '16');
     });
 
     test(`${file}: severity shows the worst feature ticked`, async () => {
